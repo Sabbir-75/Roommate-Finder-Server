@@ -42,8 +42,13 @@ async function run() {
         })
 
         app.get("/roommates/latest", async (req, res) => {
-            const result = await roommatesCollection.find().sort({ _id: -1 }).limit(6).toArray();
-            res.send(result.reverse());
+            try {
+                const result = await roommatesCollection.find({ availability: "Available" }).sort({ _id: -1 }).limit(6).toArray();
+                res.send(result);
+            } catch (error) {
+                console.error("Error fetching roommates:", error);
+                res.status(500).send({ error: "Internal Server Error" });
+            }
         });
 
 
