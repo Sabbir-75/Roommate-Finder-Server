@@ -28,14 +28,25 @@ const client = new MongoClient(uri, {
 async function run() {
     try {
 
-        const usersCollection = client.db("user").collection("usersdb");
+        const roommatesCollection = client.db("roommate").collection("roommatesdb");
 
-        app.post("/users", async(req, res) => {
+        app.post("/roommates", async (req, res) => {
             const newUser = req.body
-            const result = await usersCollection.insertOne(newUser)
+            const result = await roommatesCollection.insertOne(newUser)
             res.send(result)
         })
-       
+
+        app.get("/roommates", async (req, res) => {
+            const result = await roommatesCollection.find().toArray()
+            res.send(result)
+        })
+
+        app.get("/roommates/latest", async (req, res) => {
+            const result = await roommatesCollection.find().sort({ _id: -1 }).limit(6).toArray();
+            res.send(result.reverse());
+        });
+
+
 
 
 
