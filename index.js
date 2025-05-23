@@ -41,17 +41,29 @@ async function run() {
             res.send(result)
         })
 
-        app.delete("/roommates/:id", async(req, res) => {
+        app.delete("/roommates/:id", async (req, res) => {
             const id = req.params.id
-            const filter = {_id : new ObjectId(id)}
+            const filter = { _id: new ObjectId(id) }
             const result = await roommatesCollection.deleteOne(filter)
             res.send(result)
         })
-        
-        app.get("/roommates/:id", async(req, res) => {
+
+        app.get("/roommates/:id", async (req, res) => {
             const id = req.params.id
-            const filter = {_id : new ObjectId(id)}
+            const filter = { _id: new ObjectId(id) }
             const result = await roommatesCollection.findOne(filter)
+            res.send(result)
+        })
+
+        app.put("/roommates/:id", async (req, res) => {
+            const id = req.params.id
+            const filter = { _id: new ObjectId(id) }
+            const query = req.body
+            const updateDoc = {
+                $set: query
+            }
+            const options = { upsert: true };
+            const result = await roommatesCollection.updateOne(filter, updateDoc, options)
             res.send(result)
         })
 
