@@ -68,6 +68,13 @@ async function run() {
         })
 
 
+        const likesCollection = client.db("likes").collection("likesdb");
+
+         app.post("/likes", async(req, res) => {
+            const newLike = req.body
+            const result = await likesCollection.insertOne(newLike)
+            res.send(result)
+         })
 
 
 
