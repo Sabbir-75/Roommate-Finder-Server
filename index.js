@@ -28,15 +28,19 @@ const client = new MongoClient(uri, {
 async function run() {
     try {
 
-        const roommatesCollection = client.db("roommate").collection("roommatesdb");
-        // const like = client.db("roommate").collection("roommatesdb");
 
+         // name database
+        const roommatesCollection = client.db("roommate").collection("roommatesdb");
+
+// post in database
         app.post("/roommates", async (req, res) => {
             const newUser = req.body
             newUser.like = 0;
             const result = await roommatesCollection.insertOne(newUser)
             res.send(result)
         })
+
+        // get from database
 
         app.get("/roommates", async (req, res) => {
             const result = await roommatesCollection.find().toArray()
