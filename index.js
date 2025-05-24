@@ -32,6 +32,7 @@ async function run() {
 
         app.post("/roommates", async (req, res) => {
             const newUser = req.body
+            newUser.like = 0;
             const result = await roommatesCollection.insertOne(newUser)
             res.send(result)
         })
@@ -67,17 +68,26 @@ async function run() {
             res.send(result)
         })
 
+        app.post("/roommates/:id/like", async (req, res) => {
+            const id = req.params.id;
+            const filter = { _id: new ObjectId(id) };
 
-        const likesCollection = client.db("likes").collection("likesdb");
+            try {
+                const post = await roommatesCollection.findOne(filter);
+                if (!post) return res.status(404).json({ message: "Post not found" });
 
-         app.post("/likes", async(req, res) => {
-            const newLike = req.body
-            const result = await likesCollection.insertOne(newLike)
-            res.send(result)
-         })
+                const updatedLikes = (post.like || 0) + 1;
 
+                const updateDoc = {
+                    $set: { like: updatedLikes }
+                };
 
-
+                const result = await roommatesCollection.updateOne(filter, updateDoc);
+                res.send({ like: updatedLikes });
+            } catch (error) {
+                res.status(500).json({ error: "Failed to update like" });
+            }
+        });
 
 
 
